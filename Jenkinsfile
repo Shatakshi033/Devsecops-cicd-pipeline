@@ -9,14 +9,13 @@ pipeline {
 
     environment {
         APP_NAME = 'devsecops-demo-app'
-        IMAGE_NAME = 'DOCKERHUB_USERNAME/devsecops-demo-app'
+        IMAGE_NAME = 'shatakshixcloud/devsecops-demo-app'
         IMAGE_TAG = "${BUILD_NUMBER}"
-        DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        DOCKER_CREDENTIALS = 'dockerhub-creds'
         SONARQUBE_SERVER = 'sonarqube'
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -51,14 +50,18 @@ pipeline {
 
         stage('Static Code Analysis') {
             steps {
-                withSonarQubeEnv("${SONARQUBE_SERVER}") {
-                    bat '''
-                        sonar-scanner ^
-                        -Dsonar.projectKey=devsecops-demo-app ^
-                        -Dsonar.sources=app/src ^
-                        -Dsonar.tests=app/test ^
-                        -Dsonar.test.inclusions=app/test/**/*.test.js
-                    '''
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('sonarqube') {
+                        bat """
+                            "${scannerHome}\\bin\\sonar-scanner.bat" ^
+                            -Dsonar.projectKey=devsecops-demo-app ^
+                            -Dsonar.sources=app/src ^
+                            -Dsonar.tests=app/test ^
+                            -Dsonar.test.inclusions=app/test/**/*.test.js
+                        """
+                    }
                 }
             }
         }
@@ -118,11 +121,9 @@ pipeline {
         always {
             echo 'Pipeline execution completed.'
         }
-
         success {
             echo 'DevSecOps Pipeline completed successfully!'
         }
-
         failure {
             echo 'Pipeline failed. Please check the console output.'
         }
