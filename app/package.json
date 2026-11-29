@@ -1,0 +1,12 @@
+{
+  "name": "devsecops-demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo Node.js service for a DevSecOps CI/CD pipeline",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
