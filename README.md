@@ -1,82 +1,240 @@
-# DevSecOps CI/CD Pipeline with Jenkins, Docker & Kubernetes
+# 🚀 DevSecOps CI/CD Pipeline
 
-A portfolio project demonstrating an automated build, test, code-analysis, container-security and Kubernetes deployment workflow for a small Node.js HTTP service.
+### Automated CI/CD Pipeline using Jenkins, Docker, SonarQube, Trivy & Kubernetes
 
-## Architecture
+A hands-on DevSecOps portfolio project demonstrating an automated CI/CD pipeline for a Node.js application, including code testing, quality analysis, container security scanning, Docker image publishing, and Kubernetes deployment.
 
-1. Developer pushes code to GitHub.
-2. Jenkins checks out the repository.
-3. Jenkins runs Node.js tests.
-4. SonarQube performs static code analysis.
-5. Docker builds a non-root application image.
-6. Trivy scans the image for HIGH and CRITICAL vulnerabilities.
-7. Jenkins pushes the image to Docker Hub.
-8. On the `main` branch, Helm deploys the image to Kubernetes.
-9. Kubernetes readiness/liveness probes monitor the app.
+---
 
-## Repository layout
+## 🛠️ Tech Stack
 
-- `app/` - Node.js app, test and Dockerfile
-- `Jenkinsfile` - CI/CD pipeline
-- `helm/devsecops-demo/` - Kubernetes Helm chart
-- `.github/workflows/ci.yml` - basic GitHub Actions test workflow
-- `sonar-project.properties` - SonarQube project settings
+| Category | Technologies |
+|---|---|
+| 💻 Programming | Node.js, JavaScript |
+| 📂 Version Control | Git, GitHub |
+| ⚙️ CI/CD Automation | Jenkins, GitHub Actions |
+| 🧪 Testing | Node.js Unit Testing |
+| 🔍 Code Quality | SonarQube |
+| 🐳 Containerization | Docker |
+| 🛡️ Security Scanning | Trivy |
+| 📦 Container Registry | Docker Hub |
+| ☸️ Container Orchestration | Kubernetes, Minikube |
+| 🚀 Deployment | Helm |
+| 🖥️ Operating System | Windows |
 
-## Prerequisites
+### 🏷️ Technology Badges
 
-A Linux Jenkins agent (recommended) with:
-- Git, Node.js 20+, Docker Engine
-- Jenkins Pipeline, Git, Credentials Binding and SonarQube Scanner plugins
-- `sonar-scanner`, Trivy, Helm and `kubectl`
-- Access to a Kubernetes cluster
-- Docker Hub account
+![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-red?logo=jenkins)
+![Docker](https://img.shields.io/badge/Docker-Containerization-blue?logo=docker)
+![SonarQube](https://img.shields.io/badge/SonarQube-Code%20Quality-orange?logo=sonarqube)
+![Trivy](https://img.shields.io/badge/Trivy-Security-blueviolet)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-blue?logo=kubernetes)
+![Helm](https://img.shields.io/badge/Helm-Deployment-0F1689?logo=helm)
+![Node.js](https://img.shields.io/badge/Node.js-Runtime-green?logo=node.js)
+![GitHub](https://img.shields.io/badge/GitHub-Source%20Control-black?logo=github)
 
-Do not run Jenkins builds with an unrestricted privileged agent in production. Use a dedicated, isolated build agent and least-privilege credentials.
+---
 
-## Configure Jenkins
+## 📌 Project Overview
 
-1. Create a Jenkins Pipeline job and connect this GitHub repository.
-2. Configure GitHub webhook to `https://YOUR-JENKINS-URL/github-webhook/` if using the GitHub plugin.
-3. Configure a SonarQube server in **Manage Jenkins → System** with name `sonarqube`.
-4. Install/configure SonarQube Scanner in **Manage Jenkins → Tools** (tool name may vary by installation).
-5. Add a Jenkins username/password credential with ID `dockerhub-credentials` for Docker Hub.
-6. Replace `DOCKERHUB_USERNAME` in the Jenkinsfile with your Docker Hub username.
-7. Configure the Jenkins agent's kubeconfig securely so `kubectl` and Helm can access the target cluster. Never commit kubeconfig files or tokens.
-8. Ensure the agent has permission to run Docker and access the cluster.
+This project automates the software delivery lifecycle through Jenkins and integrates DevSecOps practices into the CI/CD pipeline.
 
-## Run locally
+### ✨ Key Features
 
-```bash
-cd app
-npm test
-docker build -t devsecops-demo-app:local .
-docker run --rm -p 3000:3000 devsecops-demo-app:local
-curl http://localhost:3000/
-curl http://localhost:3000/health
+- 📥 Automated source code checkout from GitHub.
+- ⚙️ Dependency installation and tool verification.
+- 🧪 Automated Node.js unit testing.
+- 🔍 Static code analysis using SonarQube.
+- ✅ Quality Gate validation.
+- 🐳 Docker image creation.
+- 🛡️ Container vulnerability scanning using Trivy.
+- 📦 Docker image publishing to Docker Hub.
+- ☸️ Kubernetes deployment using Helm.
+- 🔄 Kubernetes rollout verification.
+
+---
+
+## 🏗️ Project Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[Jenkins Pipeline]
+    C --> D[Install Dependencies]
+    D --> E[Unit Testing]
+    E --> F[SonarQube Analysis]
+    F --> G[Quality Gate]
+    G --> H[Docker Build]
+    H --> I[Trivy Security Scan]
+    I --> J[Docker Hub Push]
+    J --> K[Helm Deployment]
+    K --> L[Kubernetes Cluster]
+    L --> M[Application Running]
 ```
 
-## Deploy manually
+---
 
-```bash
-helm upgrade --install devsecops-demo ./helm/devsecops-demo \
-  --namespace devsecops --create-namespace \
-  --set image.repository=YOUR_DOCKERHUB_USERNAME/devsecops-demo-app \
-  --set image.tag=latest
-kubectl -n devsecops get pods,svc
-kubectl -n devsecops port-forward svc/devsecops-demo 8080:80
+## 📂 Repository Structure
+
+```text
+devsecops-cicd-pipeline/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── app/
+│   ├── src/
+│   │   └── server.js
+│   ├── test/
+│   │   └── health.test.js
+│   ├── Dockerfile
+│   ├── package.json
+│   └── .dockerignore
+│
+├── helm/
+│   └── devsecops-demo/
+│       ├── templates/
+│       │   ├── deployment.yaml
+│       │   └── service.yaml
+│       ├── Chart.yaml
+│       └── values.yaml
+│
+├── Jenkinsfile
+├── sonar-project.properties
+├── .gitignore
+└── README.md
 ```
 
-Then open `http://localhost:8080/health`.
+---
 
-## Important implementation notes
+## 🔄 CI/CD Pipeline Workflow
 
-- The Jenkinsfile uses `sh`, so run it on a Linux Jenkins agent. For Windows agents, use `bat` steps or a Linux agent.
-- Trivy fails the pipeline if it finds HIGH or CRITICAL vulnerabilities. A failed scan should be investigated; do not blindly suppress findings.
-- The SonarQube stage requires a configured server and scanner. If you have not configured these yet, temporarily disable that stage while learning, then enable it before claiming it works.
-- The deployment stage runs only for the `main` branch.
-- This is a learning/portfolio baseline, not a complete production platform. Add TLS/Ingress, secret management, image signing, SBOM generation, policy enforcement and stronger integration tests as future enhancements.
-- Never upload AWS keys, Docker passwords, Jenkins secrets, kubeconfig files or `.env` files to GitHub.
+| Stage | Description |
+|---|---|
+| 1️⃣ Checkout | Fetch source code from GitHub |
+| 2️⃣ Tool Verification | Verify required tools |
+| 3️⃣ Dependencies | Install Node.js dependencies |
+| 4️⃣ Unit Testing | Execute application tests |
+| 5️⃣ SonarQube | Perform static code analysis |
+| 6️⃣ Quality Gate | Validate code quality conditions |
+| 7️⃣ Docker Build | Build application image |
+| 8️⃣ Trivy Scan | Scan image for HIGH and CRITICAL vulnerabilities |
+| 9️⃣ Docker Push | Publish image to Docker Hub |
+| 🔟 Kubernetes Deploy | Deploy using Helm on the main branch |
+| 1️⃣1️⃣ Rollout Check | Verify successful Kubernetes deployment |
 
-## Resume guidance
+---
 
-Only list tools and capabilities you have actually configured and tested. Add screenshots, pipeline build logs, a short architecture diagram, and exact deployment evidence to the repository README.
+## 📊 Jenkins Pipeline Execution Results
+
+Both failure and success scenarios were tested.
+
+### ❌ Build #13 — Quality Gate Failure
+
+- SonarQube Quality Gate failed.
+- Actual code coverage was 0%, below the configured 100% threshold.
+- Subsequent delivery stages were skipped.
+- Jenkins marked the build as **FAILURE**.
+
+**Result:** Verified that the Quality Gate blocks further pipeline execution when configured quality conditions are not met.
+
+### ✅ Build #14 — Successful Pipeline
+
+- SonarQube Quality Gate passed.
+- Docker image was built successfully.
+- Trivy security scan completed.
+- Docker image was pushed to Docker Hub.
+- Helm deployment completed successfully.
+- Kubernetes rollout completed successfully.
+- Two application pods were observed in Running state.
+
+**🎉 Final Jenkins Build Status: SUCCESS**
+
+---
+
+## 🐳 Docker Hub Image
+
+**Image Repository:**
+
+`shatakshixcloud/devsecops-demo-app`
+
+**Published Image:**
+
+`shatakshixcloud/devsecops-demo-app:14`
+
+---
+
+## ☸️ Kubernetes Deployment Verification
+
+Commands used to verify the deployment:
+
+```bash
+kubectl get pods -n devsecops
+kubectl get services -n devsecops
+kubectl rollout status deployment/devsecops-demo -n devsecops
+```
+
+The application was deployed using Helm and successfully rolled out on the Kubernetes cluster.
+
+---
+
+## 💻 Local Environment
+
+| Component | Configuration |
+|---|---|
+| Operating System | Windows |
+| CI/CD Server | Jenkins |
+| Code Quality Server | SonarQube |
+| Container Runtime | Docker |
+| Kubernetes Cluster | Minikube |
+| Deployment Tool | Helm |
+| Container Registry | Docker Hub |
+
+---
+
+## 🔐 Security Practices
+
+- 🛡️ Trivy vulnerability scanning for Docker images.
+- 🔑 Jenkins-managed credentials for Docker Hub authentication.
+- ✅ SonarQube Quality Gate validation.
+- 🚫 Avoid committing passwords, API keys, `.env` files, or kubeconfig files to GitHub.
+- 🔒 Use least-privilege access and isolated build agents in production.
+
+---
+
+## 🎯 Key Learning Outcomes
+
+Through this project, I gained hands-on experience with:
+
+- Jenkins CI/CD pipeline automation.
+- SonarQube integration and Quality Gates.
+- Docker image building and publishing.
+- Container vulnerability scanning using Trivy.
+- Kubernetes deployment using Helm.
+- Kubernetes rollout verification.
+- Pipeline failure handling and troubleshooting.
+
+---
+
+## 🚀 Future Enhancements
+
+- Kubernetes Ingress and TLS.
+- Centralized secrets management.
+- Docker image signing.
+- SBOM generation.
+- Policy enforcement.
+- Stronger integration and end-to-end testing.
+- Prometheus and Grafana monitoring.
+
+---
+
+## 👩‍💻 Project Information
+
+**Project Name:** DevSecOps CI/CD Pipeline
+
+**Project Category:** DevOps / DevSecOps
+
+**GitHub Repository:** [View Project on GitHub](https://github.com/Shatakshi033/Devsecops-cicd-pipeline)
+
+⭐ If you find this project useful, consider giving the repository a star!
