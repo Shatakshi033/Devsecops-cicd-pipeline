@@ -16,6 +16,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -29,6 +30,7 @@ pipeline {
                 bat 'docker --version'
                 bat 'trivy --version'
                 bat 'helm version'
+                bat 'kubectl version --client'
             }
         }
 
@@ -74,7 +76,9 @@ pipeline {
 
         stage('Container Security Scan') {
             steps {
-                bat 'trivy image --exit-code 1 --severity CRITICAL,HIGH %IMAGE_NAME%:%IMAGE_TAG%'
+                bat '''
+                    trivy image --exit-code 1 --severity CRITICAL,HIGH %IMAGE_NAME%:%IMAGE_TAG%
+                '''
             }
         }
 
@@ -91,8 +95,10 @@ pipeline {
                         @echo off
                         echo %DOCKER_PASS%| docker login -u "%DOCKER_USER%" --password-stdin
                         if errorlevel 1 exit /b 1
+
                         docker push %IMAGE_NAME%:%IMAGE_TAG%
                         set PUSH_RESULT=%ERRORLEVEL%
+
                         docker logout
                         exit /b %PUSH_RESULT%
                     '''
@@ -101,17 +107,25 @@ pipeline {
         }
 
         stage('Deploy to Kubernetes') {
-            when {
-                branch 'main'
-            }
             steps {
                 bat '''
+                    kubectl cluster-info
+                    if errorlevel 1 exit /b 1
+
                     helm upgrade --install devsecops-demo ./helm/devsecops-demo ^
                     --namespace devsecops ^
                     --create-namespace ^
                     --set image.repository=%IMAGE_NAME% ^
                     --set image.tag=%IMAGE_TAG% ^
                     --wait --timeout 180s
+
+                    if errorlevel 1 exit /b 1
+
+                    kubectl rollout status deployment/devsecops-demo -n devsecops --timeout=180s
+                    if errorlevel 1 exit /b 1
+
+                    kubectl get pods -n devsecops
+                    kubectl get services -n devsecops
                 '''
             }
         }
@@ -121,9 +135,11 @@ pipeline {
         always {
             echo 'Pipeline execution completed.'
         }
+
         success {
             echo 'DevSecOps Pipeline completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Please check the console output.'
         }
