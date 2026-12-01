@@ -61,7 +61,8 @@ pipeline {
                             -Dsonar.projectKey=devsecops-demo-app ^
                             -Dsonar.sources=app/src ^
                             -Dsonar.tests=app/test ^
-                            -Dsonar.test.inclusions=app/test/**/*.test.js
+                            -Dsonar.test.inclusions=app/test/**/*.test.js ^
+                            -Dsonar.qualitygate.wait=true
                         """
                     }
                 }
