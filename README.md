@@ -237,4 +237,4 @@ Through this project, I gained hands-on experience with:
 
 **GitHub Repository:** [View Project on GitHub](https://github.com/Shatakshi033/Devsecops-cicd-pipeline)
 
-⭐ If you find this project useful, consider giving the repository a star!
+
